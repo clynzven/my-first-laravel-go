@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.lesson }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lesson:
+          - lesson-01-hello-laravel-go
+          - lesson-02-your-first-route
+          - lesson-03-models-and-migrations
+          - lesson-04-validation-and-creating-tasks
+          - lesson-05-authentication
+          - lesson-06-tests-and-deploy
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: laravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: code/${{ matrix.lesson }}
+    env:
+      DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: code/${{ matrix.lesson }}/go.mod
+          cache-dependency-path: code/${{ matrix.lesson }}/go.sum
+
+      - name: Test
+        run: go test ./...

@@ -1,0 +1,6 @@
+/code/*/app
+node_modules/
+.env
+public/build/
+public/hot/
+.DS_Store
